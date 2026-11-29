@@ -1,2 +1,9 @@
 # temmimoaqui.atelie_app
 This is the repository of the management app of the "Tem Mimo Aqui" app
+
+The product is a **local desktop app (Python + Tkinter + SQLite)** that replaces the cost spreadsheet.
+Everything runs from Tkinter; there is no web frontend or API. The local database is never committed
+and all data access is designed to stay portable to Azure SQL. See [CLAUDE.md](CLAUDE.md) for the
+standing rules and [specs/001-raw-materials-crud](specs/001-raw-materials-crud/) for the first feature.
+The [SDD adaptation plan](docs/planning/sdd-adaptation-plan.md) is an initial proposal; the
+[foundation framing](specs/000-sdd-foundation/framing.md) passed G1.
