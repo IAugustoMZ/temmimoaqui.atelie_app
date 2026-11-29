@@ -1,0 +1,17 @@
+{
+  "id": "000",
+  "slug": "sdd-foundation",
+  "title": "Product SDD foundation",
+  "kind": "foundation",
+  "created": "2026-11-02",
+  "bootstrap_approval": {
+    "gate": "G1",
+    "decision": "approved",
+    "by": "owner",
+    "recorded_at_utc": "2026-11-02T19:51:57Z",
+    "source": "Owner's chat: scope limited to SDD including cross-agent; yes to human-approved one-phase-at-a-time gates; framing is ok, please proceed.",
+    "reviewed_framing_sha256": "d7517d6297ec130c5ce137d7825cceee4eefbc0e1afa488f03dfb307227d90e2",
+    "recorded_framing_sha256": "15c6169e3aeebe6a37441fcd0ec11974da9040897be96c250f89beee267d123b",
+    "note": "Manual bootstrap record: the SDD CLI does not yet exist. The framing was updated only to record the owner's answers and approval."
+  }
+}

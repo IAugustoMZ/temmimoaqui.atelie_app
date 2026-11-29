@@ -1,0 +1,21 @@
+# Banco local e dados reais: nunca versionar
+*.db
+*.db-journal
+*.db-wal
+*.db-shm
+*.sqlite
+*.sqlite3
+*.ods
+*.xlsx
+
+# Artefatos de build do app desktop
+dist/
+build/
+*.spec
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+.build-deps/

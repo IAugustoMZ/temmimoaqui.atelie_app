@@ -1,0 +1,15 @@
+{
+  "id": "001",
+  "slug": "raw-materials-crud",
+  "title": "Raw materials: list and CRUD screen",
+  "kind": "feature",
+  "created": "2026-11-29",
+  "g4_approval": {
+    "gate": "G4",
+    "decision": "approved",
+    "by": "owner",
+    "recorded_at_utc": "2026-11-29",
+    "source": "Owner's chat: 'the plan for tkinter is approved'. Defaults taken for the open questions: inactivate only (no hard delete), keep price history. No spreadsheet import in this feature; the owner creates items in the app.",
+    "note": "Manual record: the SDD CLI does not exist yet."
+  }
+}
