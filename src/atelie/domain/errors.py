@@ -13,3 +13,7 @@ class ErroDeValidacao(ErroDeNegocio):
 
 class ErroDeBanco(Exception):
     """Falha técnica de banco (arquivo ausente, esquema desatualizado...)."""
+
+
+class ErroDePlanilha(Exception):
+    """Falha ao ler/gravar a planilha (arquivo inválido, aba ausente, estrutura inesperada...)."""

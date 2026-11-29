@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# Gera os executáveis Linux em dist/: TemMimoAtelie (app) e TemMimoAtelie-migrar (migrador).
+# Gera os executáveis Linux em dist/: TemMimoAtelie (app), TemMimoAtelie-migrar (migrador)
+# e TemMimoAtelie-sincronizar (sincroniza matérias-primas com a planilha .ods).
 # Regra do projeto: toda funcionalidade do app termina com este build para o dono testar.
 set -euo pipefail
 cd "$(dirname "$0")/.."
@@ -21,8 +22,11 @@ echo "==> App"
 "${PYI[@]}" --noconfirm --onefile --name TemMimoAtelie --paths src "${DADOS[@]}" scripts/entry_app.py >/dev/null
 echo "==> Migrador"
 "${PYI[@]}" --noconfirm --onefile --name TemMimoAtelie-migrar --paths src "${DADOS[@]}" scripts/entry_migrar.py >/dev/null
+echo "==> Sincronizador"
+"${PYI[@]}" --noconfirm --onefile --name TemMimoAtelie-sincronizar --paths src "${DADOS[@]}" scripts/entry_sincronizar.py >/dev/null
 
 { echo "commit: $(git rev-parse --short HEAD 2>/dev/null || echo n/a)$(git diff --quiet 2>/dev/null || echo ' (+alterações locais)')"
   echo "gerado em: $(date '+%Y-%m-%d %H:%M')"; } > dist/VERSAO.txt
 cp docs/testing/roteiro-materias-primas.md dist/ROTEIRO-DE-TESTE.md
+cp docs/testing/roteiro-sincronizacao.md dist/ROTEIRO-SINCRONIZACAO.md
 ls -la dist

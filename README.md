@@ -7,3 +7,7 @@ and all data access is designed to stay portable to Azure SQL. See [CLAUDE.md](C
 standing rules and [specs/001-raw-materials-crud](specs/001-raw-materials-crud/) for the first feature.
 The [SDD adaptation plan](docs/planning/sdd-adaptation-plan.md) is an initial proposal; the
 [foundation framing](specs/000-sdd-foundation/framing.md) passed G1.
+
+The owner can keep the database and the Google spreadsheet in sync with `TemMimoAtelie-sincronizar`
+(see [specs/002-spreadsheet-sync](specs/002-spreadsheet-sync/) and
+[the test script](docs/testing/roteiro-sincronizacao.md)).
