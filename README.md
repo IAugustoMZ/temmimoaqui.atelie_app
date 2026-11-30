@@ -11,3 +11,9 @@ The [SDD adaptation plan](docs/planning/sdd-adaptation-plan.md) is an initial pr
 The owner can keep the database and the Google spreadsheet in sync with `TemMimoAtelie-sincronizar`
 (see [specs/002-spreadsheet-sync](specs/002-spreadsheet-sync/) and
 [the test script](docs/testing/roteiro-sincronizacao.md)).
+
+The **Produtos e receitas** page (recipes, packaging, kits and the suggested price) is described in
+[specs/003-products-recipes](specs/003-products-recipes/); its manual test script is
+[docs/testing/roteiro-produtos.md](docs/testing/roteiro-produtos.md). The 13 products already in the
+spreadsheet are imported once with `TemMimoAtelie-sincronizar --importar-produtos`. This feature adds
+migration `0002`, so run `TemMimoAtelie-migrar` before opening the app.
