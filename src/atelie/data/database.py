@@ -16,7 +16,7 @@ from pathlib import Path
 
 from ..domain.errors import ErroDeBanco
 
-ESQUEMA_ESPERADO = 1  # última migration que este app conhece (um teste confere)
+ESQUEMA_ESPERADO = 2  # última migration que este app conhece (um teste confere)
 PROCS_DIR = Path(__file__).parent / "sqlite_procs"
 
 
@@ -132,18 +132,28 @@ class Banco:
                         cur = self.con.execute(sql, params)
                         if diretiva and diretiva[0] == "exige" and cur.fetchone() is None:
                             raise ErroDeProcedimento(diretiva[1])
+                        if diretiva and diretiva[0] == "proibe" and cur.fetchone() is not None:
+                            raise ErroDeProcedimento(diretiva[1])
                         if diretiva and diretiva[0] == "afeta" and cur.rowcount != int(diretiva[1]):
                             raise ErroDeProcedimento(diretiva[2])
                 finally:
                     self._em_proc = False
         except sqlite3.IntegrityError as e:
-            raise ErroDeProcedimento(_codigo_integridade(str(e))) from e
+            raise ErroDeProcedimento(_codigo_integridade(str(e), procedimento)) from e
 
     def fechar(self):
         self.con.close()
 
 
-def _codigo_integridade(msg: str) -> str:
+def _codigo_integridade(msg: str, procedimento: str = "") -> str:
+    if procedimento.startswith(("usp_produto", "usp_configuracao")):
+        if "t_produto.nome_chave" in msg:
+            return "PR_NOME_DUPLICADO"
+        if re.search(r"UNIQUE constraint failed: t_produto_(componente|embalagem)", msg):
+            return "PR_COMPONENTE_DUPLICADO"
+        if "FOREIGN KEY" in msg:
+            return "PR_COMPONENTE_INVALIDO"
+        return "PR_DADOS_INVALIDOS"
     if re.search(r"UNIQUE constraint failed: t_materia_prima\.nome_chave", msg):
         return "MP_NOME_DUPLICADO"
     if "FOREIGN KEY" in msg:

@@ -1,10 +1,13 @@
 """Sincroniza as matérias-primas entre o banco local e a planilha (.ods baixada do Google Sheets).
 
-Uso: python -m atelie.cli.sincronizar [PASTA_OU_ARQUIVO] [--prefere banco|planilha] [--simular] [--db CAMINHO]
+Uso: python -m atelie.cli.sincronizar [PASTA_OU_ARQUIVO] [--prefere banco|planilha] [--importar-produtos]
+                                       [--simular] [--db CAMINHO]
 Aceita o arquivo .ods ou a pasta onde ele está (ex.: Downloads): na pasta, procura o arquivo pelo nome
 que o Google Sheets gera ("Tem Mimo Aqui · Custos (Google Sheets).ods") e usa o mais recente.
 Sem argumento, pergunta (Enter = pasta Downloads). Não pede confirmação: compara e sincroniza.
 Quando o mesmo material tem valores diferentes, vale o lado indicado em --prefere (padrão: banco).
+Com --importar-produtos, depois disso cria no banco os produtos da planilha que ainda não existem
+(receitas e embalagens inclusive); nunca altera produto existente nem escreve na planilha.
 """
 import argparse
 import shutil
@@ -18,7 +21,10 @@ from ..data.materia_prima_repo import MateriaPrimaRepo
 from ..domain.errors import ErroDeBanco, ErroDePlanilha
 from ..domain.money import fmt_brl, fmt_qtd
 from ..paths import db_path
+from ..data.produto_repo import ProdutoRepo
 from ..services.materia_prima_service import MateriaPrimaService
+from ..services.produto_service import ProdutoService
+from ..sync import importar_produtos as importacao
 from ..sync import sincronizador as sync
 
 COMO_BAIXAR = ("No Google Sheets: Arquivo > Fazer download > OpenDocument (.ods). "
@@ -163,12 +169,77 @@ def _resumo_final(res: sync.Resultado, restante: sync.Plano, prefere: str, saida
     return 3
 
 
+def _sincronizar_materias(caminho: Path, banco_arq: Path, svc: MateriaPrimaService, args, saida) -> int:
+    try:
+        plano = sync.conferir(caminho, svc)
+    except ErroDePlanilha as e:
+        saida(f"ERRO: {e}")
+        return 1
+    saida(f"Planilha: {caminho}\nBanco:    {banco_arq}")
+    _mostrar_plano(plano, args.prefere, saida)
+    if not sync.pendencias(plano, args.prefere):
+        saida("\nNada a sincronizar: " + ("já estão iguais." if not plano.problemas
+                                          else "os itens utilizáveis já estão iguais."))
+        return 3 if plano.problemas else 0
+    if args.simular:
+        saida("\n(--simular) Nada foi alterado.")
+        return 0
+
+    decisoes = sync.decidir(plano, args.prefere)
+    escreve_planilha = bool(plano.adicionar_na_planilha) or "banco" in decisoes.values()
+    escreve_banco = bool(plano.criar_no_banco) or "planilha" in decisoes.values()
+    if escreve_planilha:
+        saida(f"\nCópia de segurança da planilha: {_backup(caminho)}")
+    if escreve_banco:
+        saida(f"Cópia de segurança do banco:    {_backup(banco_arq)}")
+    try:
+        res = sync.aplicar(plano, decisoes, svc, caminho)
+    except ErroDePlanilha as e:
+        saida(f"ERRO ao gravar a planilha (ela não foi alterada): {e}\n"
+              "Mudanças no banco, se houve, já foram gravadas; rode de novo para continuar.")
+        return 1
+    return _resumo_final(res, sync.conferir(caminho, svc), args.prefere, saida)
+
+
+def _importar_produtos(caminho: Path, banco_arq: Path, materias, produtos, simular: bool, saida) -> int:
+    saida("\n── Produtos da planilha ──")
+    try:
+        plano = importacao.montar_plano(caminho, materias, produtos)
+    except ErroDePlanilha as e:
+        saida(f"ERRO: {e}")
+        return 1
+    if plano.existentes:
+        saida(f"{len(plano.existentes)} produto(s) já existem no banco e não serão tocados.")
+    for p in plano.criar:
+        saida(f"  + {p.nome} ({'kit' if p.tipo == 'kit' else 'produto-base'}): {len(p.componentes)} itens na receita, "
+              f"{len(p.embalagens)} de embalagem")
+    for a in plano.avisos:
+        saida(f"  ~ {a}")
+    for pb in plano.problemas:
+        saida(f"  ! {pb}")
+    if plano.sem_mudancas:
+        saida("Nenhum produto novo para importar.")
+        return 3 if plano.problemas else 0
+    if simular:
+        saida("\n(--simular) Nada foi alterado.")
+        return 0
+    saida(f"\nCópia de segurança do banco:    {_backup(banco_arq)}")
+    res = importacao.aplicar(plano, materias, produtos)
+    saida(f"\nFeito: {res.criados} produto(s) criado(s), {res.linhas} linhas de receita/embalagem.")
+    for pb in res.problemas:
+        saida(f"  ! {pb}")
+    saida("Confira os preços na tela Produtos e receitas (o app recalcula tudo a partir das matérias-primas).")
+    return 3 if (plano.problemas or res.problemas) else 0
+
+
 def main(argv=None, entrada=input, saida=print) -> int:
     ap = argparse.ArgumentParser(description="Sincroniza matérias-primas entre o banco local e a planilha (.ods).")
     ap.add_argument("planilha", nargs="?", help="arquivo .ods ou pasta onde ele está (se omitido, o programa pergunta)")
     ap.add_argument("--prefere", choices=("banco", "planilha"), default="banco",
                     help="qual lado vale quando o mesmo material tem valores diferentes (padrão: banco)")
     ap.add_argument("--db", help="caminho do banco (padrão: pasta de dados do usuário)")
+    ap.add_argument("--importar-produtos", action="store_true",
+                    help="depois de sincronizar, cria no banco os produtos da planilha que ainda não existem")
     ap.add_argument("--simular", action="store_true", help="só mostra o que mudaria; não altera nada")
     args = ap.parse_args(argv)
 
@@ -195,35 +266,11 @@ def main(argv=None, entrada=input, saida=print) -> int:
         return 1
     try:
         svc = MateriaPrimaService(MateriaPrimaRepo(banco))
-        try:
-            plano = sync.conferir(caminho, svc)
-        except ErroDePlanilha as e:
-            saida(f"ERRO: {e}")
-            return 1
-        saida(f"Planilha: {caminho}\nBanco:    {banco_arq}")
-        _mostrar_plano(plano, args.prefere, saida)
-        if not sync.pendencias(plano, args.prefere):
-            saida("\nNada a sincronizar: " + ("já estão iguais." if not plano.problemas
-                                              else "os itens utilizáveis já estão iguais."))
-            return 3 if plano.problemas else 0
-        if args.simular:
-            saida("\n(--simular) Nada foi alterado.")
-            return 0
-
-        decisoes = sync.decidir(plano, args.prefere)
-        escreve_planilha = bool(plano.adicionar_na_planilha) or "banco" in decisoes.values()
-        escreve_banco = bool(plano.criar_no_banco) or "planilha" in decisoes.values()
-        if escreve_planilha:
-            saida(f"\nCópia de segurança da planilha: {_backup(caminho)}")
-        if escreve_banco:
-            saida(f"Cópia de segurança do banco:    {_backup(banco_arq)}")
-        try:
-            res = sync.aplicar(plano, decisoes, svc, caminho)
-        except ErroDePlanilha as e:
-            saida(f"ERRO ao gravar a planilha (ela não foi alterada): {e}\n"
-                  "Mudanças no banco, se houve, já foram gravadas; rode de novo para continuar.")
-            return 1
-        return _resumo_final(res, sync.conferir(caminho, svc), args.prefere, saida)
+        codigo = _sincronizar_materias(caminho, banco_arq, svc, args, saida)
+        if args.importar_produtos and codigo != 1:
+            codigo = max(codigo, _importar_produtos(caminho, banco_arq, svc, ProdutoService(ProdutoRepo(banco)),
+                                                    args.simular, saida))
+        return codigo
     finally:
         banco.fechar()
 

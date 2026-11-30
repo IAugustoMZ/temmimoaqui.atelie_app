@@ -1,0 +1,14 @@
+# 003 · Tasks
+- [x] G4: owner approved spec, plan and tasks (`dossier.json`, 2026-11-29)
+- [x] Domain: `produto.py` (validation, basis points) + `custos.py` (exact cost/price) + tests, incl. kit recursion and cycles
+- [x] Migration 0002 (sqlite + mssql) + procedures + tests (rollback, conflict, cycle, in-use inactivation)
+- [x] Dialect parity test extended; `scripts/mssql/smoke.sql` extended
+- [ ] Run `scripts/test_mssql.sh` (needs the owner to accept the image EULA; NOT verified until then)
+- [x] Repository + `ProdutoService` + tests
+- [x] UI: page read-only (list, filters, detail, summary) + smoke test
+- [x] UI: create/edit product, recipe and packaging editing, rounding setting + tests
+- [x] Menu: add "produtos", remove "Embalagens"
+- [x] Import: `ler_aba`, `importar_produtos`, `--importar-produtos`, tests with a fictitious `.ods`
+- [x] Golden check P17 against the owner's real spreadsheet: 13/13 prices and cost totals equal (run on copies; no real data committed)
+- [x] Build executables (`scripts/build_exe.sh`) and write `docs/testing/roteiro-produtos.md`
+- [ ] Owner manual test of the executables

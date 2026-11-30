@@ -46,12 +46,16 @@ class Paridade(unittest.TestCase):
         self.assertEqual(cols(_texto("sqlite")), cols(_texto("mssql")))
 
     def test_codigos_de_erro_iguais(self):
-        usados_sqlite = set(re.findall(r"MP_[A-Z_]+", "".join(p.read_text() for p in
-                                                              (SRC / "data" / "sqlite_procs").glob("*.sql"))))
-        usados_mssql = set(re.findall(r"MP_[A-Z_]+", _texto("mssql")))
+        usados_sqlite = set(re.findall(r"(?:MP|PR)_[A-Z_]+", "".join(p.read_text() for p in
+                                                                    (SRC / "data" / "sqlite_procs").glob("*.sql"))))
+        usados_mssql = set(re.findall(r"(?:MP|PR)_[A-Z_]+", _texto("mssql")))
         # no SQLite, MP_NOME_DUPLICADO vem do índice único (mapeado em database.py); no SQL Server é um THROW
 
-        self.assertTrue(usados_sqlite <= usados_mssql | {"MP_DADOS_INVALIDOS", "MP_UNIDADE_INVALIDA"})
+        self.assertTrue(usados_sqlite <= usados_mssql | {"MP_DADOS_INVALIDOS", "MP_UNIDADE_INVALIDA"},
+                        usados_sqlite - usados_mssql)
+        # nenhum código de erro do SQL Server some do SQLite (exceto os que o SQLite obtém por constraint)
+        self.assertEqual({c for c in usados_mssql if c.startswith("PR_")} - usados_sqlite, {"PR_NOME_DUPLICADO",
+                                                                                         "PR_COMPONENTE_DUPLICADO"})
 
 
 class Camadas(unittest.TestCase):

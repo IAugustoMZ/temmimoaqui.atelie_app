@@ -1,0 +1,15 @@
+{
+  "id": "003",
+  "slug": "products-recipes",
+  "title": "Products and recipes page (produtos, receitas, embalagem, preço sugerido)",
+  "kind": "feature",
+  "created": "2026-11-29",
+  "g4_approval": {
+    "gate": "G4",
+    "decision": "approved",
+    "by": "owner",
+    "recorded_at_utc": "2026-11-29",
+    "source": "Owner's chat: 'aprovo' after the spec/plan/tasks were presented. Decisions: indirect/profit % per product; import the 13 current products from the spreadsheet; price only computed (no price history in v1); kits may contain products; packaging lives inside the product page and 'Embalagens' leaves the menu.",
+    "note": "Manual record: the SDD CLI does not exist yet."
+  }
+}

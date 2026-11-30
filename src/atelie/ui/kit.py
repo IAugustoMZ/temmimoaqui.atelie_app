@@ -61,6 +61,7 @@ class Kit:
                     arrowcolor=T["accent"], bordercolor=T["line"], lightcolor=T["line"], darkcolor=T["line"],
                     padding=6, selectbackground=T["surface"], selectforeground=T["ink"])
         s.map("TCombobox", fieldbackground=[("readonly", T["surface"])], bordercolor=[("focus", T["accent"])])
+        s.configure("Campo.TCombobox", padding=3)   # mesma altura dos campos de texto (k.entry, ipady=3)
         for k, v in (("background", T["surface"]), ("foreground", T["ink"]),
                      ("selectBackground", T["select"]), ("selectForeground", T["ink"])):
             self.root.option_add(f"*TCombobox*Listbox.{k}", v)

@@ -4,7 +4,9 @@ from pathlib import Path
 from atelie.data.database import Banco
 from atelie.data.materia_prima_repo import MateriaPrimaRepo
 from atelie.data.migrator import migrar
+from atelie.data.produto_repo import ProdutoRepo
 from atelie.services.materia_prima_service import MateriaPrimaService
+from atelie.services.produto_service import ProdutoService
 
 
 def banco_temporario():
@@ -12,6 +14,12 @@ def banco_temporario():
     migrar(caminho)
     banco = Banco(caminho)
     return caminho, banco, MateriaPrimaService(MateriaPrimaRepo(banco))
+
+
+def banco_com_produtos():
+    """Banco temporário vazio + serviços de matéria-prima e de produto."""
+    caminho, banco, mp = banco_temporario()
+    return caminho, banco, mp, ProdutoService(ProdutoRepo(banco))
 
 
 # ---------------------------------------------------------------- planilha .ods fictícia
@@ -94,5 +102,38 @@ def planilha_ficticia(itens, livres=6, repetidas=0, pasta=None) -> Path:
     with zipfile.ZipFile(destino, "w") as z:
         z.writestr("mimetype", "application/vnd.oasis.opendocument.spreadsheet", compress_type=zipfile.ZIP_STORED)
         z.writestr("content.xml", xml, compress_type=zipfile.ZIP_DEFLATED)
+        z.writestr("meta.xml", "<meta/>", compress_type=zipfile.ZIP_DEFLATED)
+    return destino
+
+
+def ods_com_abas(abas: dict, pasta=None, nome="planilha.ods") -> Path:
+    """Cria um .ods mínimo (dados FICTÍCIOS) com as abas dadas: {nome_da_aba: [linhas]}.
+
+    Cada célula: None (vazia), str, número, ou ("pct", 0.2) para percentual (20%).
+    """
+    import zipfile
+    corpo = ""
+    for aba, linhas in abas.items():
+        rows = ""
+        for linha in linhas:
+            cels = ""
+            for v in linha:
+                if v is None:
+                    cels += "<table:table-cell/>"
+                elif isinstance(v, tuple) and v[0] == "pct":
+                    cels += (f'<table:table-cell office:value-type="percentage" office:value="{v[1]}" '
+                             f'calcext:value-type="percentage"><text:p>{v[1]}</text:p></table:table-cell>')
+                elif isinstance(v, (int, float)):
+                    cels += (f'<table:table-cell office:value-type="float" office:value="{v}" '
+                             f'calcext:value-type="float"><text:p>{v}</text:p></table:table-cell>')
+                else:
+                    cels += (f'<table:table-cell office:value-type="string" calcext:value-type="string">'
+                             f'<text:p>{_esc(str(v))}</text:p></table:table-cell>')
+            rows += f"<table:table-row>{cels}</table:table-row>"
+        corpo += f'<table:table table:name="{_esc(aba)}">{rows}</table:table>'
+    destino = Path(pasta or tempfile.mkdtemp()) / nome
+    with zipfile.ZipFile(destino, "w") as z:
+        z.writestr("mimetype", "application/vnd.oasis.opendocument.spreadsheet", compress_type=zipfile.ZIP_STORED)
+        z.writestr("content.xml", _RAIZ + corpo + _FIM, compress_type=zipfile.ZIP_DEFLATED)
         z.writestr("meta.xml", "<meta/>", compress_type=zipfile.ZIP_DEFLATED)
     return destino

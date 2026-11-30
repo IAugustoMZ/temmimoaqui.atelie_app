@@ -158,6 +158,39 @@ def ler(caminho) -> Planilha:
     return _interpretar(_ler_conteudo(Path(caminho)))
 
 
+def ler_aba(caminho, nome_aba: str, ate_linha: int = 400, ate_col: int = 10) -> list[list[object]]:
+    """Valores de uma aba qualquer, SOMENTE leitura: lista de linhas (a linha 1 é o índice 0).
+
+    Célula numérica/percentual/moeda => Decimal; texto => str; vazia => None. Fórmulas valem pelo
+    resultado guardado no arquivo. As repetições do ODS (`number-*-repeated`) são expandidas até os limites.
+    """
+    try:
+        raiz = ET.fromstring(_ler_conteudo(Path(caminho)))
+    except ET.ParseError as e:
+        raise ErroDePlanilha(f"O conteúdo da planilha está corrompido: {e}") from e
+    aba = next((t for t in raiz.iter(T + "table") if _chave_aba(t.get(T + "name", "")) == _chave_aba(nome_aba)), None)
+    if aba is None:
+        raise ErroDePlanilha(f"A planilha não tem a aba “{nome_aba}”. Confira se é a planilha de custos do ateliê.")
+    linhas: list[list[object]] = []
+    for row in aba.iter(T + "table-row"):
+        rep = int(row.get(T + "number-rows-repeated", "1"))
+        valores: list[object] = []
+        for cel in row:
+            if cel.tag not in (T + "table-cell", T + "covered-table-cell"):
+                continue
+            r = int(cel.get(T + "number-columns-repeated", "1"))
+            v = _valor_celula(cel)
+            valores.extend([v] * min(r, ate_col - len(valores)))
+            if len(valores) >= ate_col:
+                break
+        valores += [None] * (ate_col - len(valores))
+        for _ in range(min(rep, ate_linha - len(linhas))):
+            linhas.append(list(valores))
+        if len(linhas) >= ate_linha:
+            break
+    return linhas
+
+
 # --------------------------------------------------------------------------- gravação
 _ABRE_LINHA = r"<table:table-row(?=[\s>/])"
 _RE_LINHA = re.compile(_ABRE_LINHA + r"[^>]*?(?:/>|>.*?</table:table-row>)", re.S)

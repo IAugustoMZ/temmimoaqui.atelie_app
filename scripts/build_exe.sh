@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Gera os executáveis Linux em dist/: TemMimoAtelie (app), TemMimoAtelie-migrar (migrador)
-# e TemMimoAtelie-sincronizar (sincroniza matérias-primas com a planilha .ods).
+# e TemMimoAtelie-sincronizar (sincroniza matérias-primas com a planilha .ods e importa os produtos dela).
 # Regra do projeto: toda funcionalidade do app termina com este build para o dono testar.
 set -euo pipefail
 cd "$(dirname "$0")/.."
@@ -29,4 +29,5 @@ echo "==> Sincronizador"
   echo "gerado em: $(date '+%Y-%m-%d %H:%M')"; } > dist/VERSAO.txt
 cp docs/testing/roteiro-materias-primas.md dist/ROTEIRO-DE-TESTE.md
 cp docs/testing/roteiro-sincronizacao.md dist/ROTEIRO-SINCRONIZACAO.md
+cp docs/testing/roteiro-produtos.md dist/ROTEIRO-PRODUTOS.md
 ls -la dist

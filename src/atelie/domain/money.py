@@ -65,3 +65,19 @@ def fmt_qtd(milesimos: int) -> str:
 
 def centavos_para_campo(centavos: int) -> str:
     return f"{Decimal(centavos) / 100:.2f}".replace(".", ",")
+
+
+def parse_percentual_bp(texto: str, campo: str, rotulo: str) -> int:
+    """`20`, `20,5`, `20%` -> pontos-base (2000, 2050, 2000). Até 2 casas; de 0 a 100 (exclusive o teto é do produto)."""
+    d = Decimal(_normalizar_numero((texto or "").replace("%", ""), campo, rotulo))
+    if d != d.quantize(Decimal("0.01")):
+        raise ErroDeValidacao("PR_DADOS_INVALIDOS", f"{rotulo.capitalize()} deve ter no máximo 2 casas decimais.", campo)
+    return int(d * 100)
+
+
+def fmt_percentual(bp: int) -> str:
+    """2000 -> '20'; 2050 -> '20,5'; 1234 -> '12,34'."""
+    s = f"{Decimal(bp) / 100:f}"
+    if "." in s:
+        s = s.rstrip("0").rstrip(".")
+    return s.replace(".", ",")
