@@ -89,12 +89,16 @@ def header(page, config):
 </header>'''
 
 
+def whatsapp_url(config):
+    return f'https://wa.me/{config["whatsapp"]["numero"]}'
+
+
 def footer(config):
     return f'''<footer class="site-footer">
   <div class="wrap footer-grid">
     <div><a class="footer-brand" href="index.html">Tem Mimo Aqui <em>Ateliê</em></a><p>Feito à mão, com carinho, para presentear com amor.</p></div>
     <nav aria-label="Navegação do rodapé"><ul>{navigation(None)}</ul></nav>
-    <div class="footer-order"><a class="text-link instagram" href="{escape(config["instagram"])}" target="_blank" rel="noopener noreferrer">{icon("instagram")} Instagram</a><p>Encomendas e atendimento pelo Instagram.</p></div>
+    <div class="footer-order"><a class="text-link instagram" href="{escape(config["instagram"])}" target="_blank" rel="noopener noreferrer">{icon("instagram")} Instagram</a><a class="text-link whatsapp" href="{whatsapp_url(config)}" target="_blank" rel="noopener noreferrer">{icon("whatsapp")} WhatsApp {escape(config["whatsapp"]["exibicao"])}</a><p>Encomendas e atendimento pelo Instagram ou WhatsApp.</p></div>
   </div>
 </footer>'''
 
@@ -121,6 +125,18 @@ def price_text(value):
     return "R$ " + f"{value:,.2f}".translate(str.maketrans(",.", ".,"))
 
 
+def price_block(product):
+    variants = product.get("variantes")
+    if not variants:
+        return f'<p class="price">{price_text(product["preco"])}</p>'
+    rows = "".join(
+        f'<tr><th scope="row">{escape(v["nome"])}</th><td class="price">{price_text(v["preco"])}</td></tr>'
+        for v in variants
+    )
+    return (f'<table class="price-table"><thead><tr><th scope="col">Aroma</th><th scope="col">Preço</th></tr></thead>'
+            f'<tbody>{rows}</tbody></table>')
+
+
 def card(product, config, chapter=False):
     category = product["categoria"]
     kind = {"velas": "candle", "aromatizadores": "diffuser", "lembrancinhas": "heart"}.get(category, "gift")
@@ -145,7 +161,7 @@ def card(product, config, chapter=False):
     <p class="eyebrow product-category">{icon(kind)}{escape(config["categorias"][category])}</p>
     <h3>{escape(product["nome"])}</h3>
     <p class="product-description">{escape(product["descricao"])}</p>
-    <p class="price">{price_text(product["preco"])}</p>
+    {price_block(product)}
     {button("Encomendar pelo Instagram", config, "secondary product-order", with_icon=False, accessible_label=f"Encomendar pelo Instagram · {product['nome']}")}
   </div>
 </article>'''
@@ -209,6 +225,8 @@ def validate_config(config):
     if (url.scheme != "https" or url.netloc != "www.instagram.com"
             or not re.fullmatch(r"/[A-Za-z0-9._]+/", url.path) or url.query or url.fragment):
         raise ValueError("Informe o perfil do Instagram em https://www.instagram.com/NOME_DO_PERFIL/.")
+    if not re.fullmatch(r"\d{12,13}", config["whatsapp"]["numero"]) or not config["whatsapp"]["exibicao"]:
+        raise ValueError("Informe o WhatsApp com DDI e DDD, só dígitos (ex.: 5519999999999), e o texto de exibição.")
     ids = set()
     for product in config["produtos"]:
         product_id = product["id"]
@@ -217,6 +235,10 @@ def validate_config(config):
         ids.add(product_id)
         if product["categoria"] not in config["categorias"] or product["edicao"] not in config["edicoes"]:
             raise ValueError(f"Categoria ou edição desconhecida em {product_id}")
+        for variant in product.get("variantes", []):
+            price_text(variant["preco"])
+            if not variant["nome"]:
+                raise ValueError(f"Variante sem nome em {product_id}")
         if product["imagem"] and product["imagem"] not in config["fotos"]:
             raise ValueError(f"Fotografia desconhecida em {product_id}: {product['imagem']}")
     for key in config["edicoes"]:
@@ -234,6 +256,10 @@ def render(page, config):
         "pagamento": f'<p class="payment">{escape(config["pagamento"])}</p>',
         "usuario": f'@{escape(urlsplit(config["instagram"]).path.strip("/"))}',
     }
+    if page == "contato.html":
+        regions["whatsapp"] = (f'<a class="button secondary whatsapp contact-button" href="{whatsapp_url(config)}" target="_blank" '
+                               f'rel="noopener noreferrer">{icon("whatsapp")} Conversar pelo WhatsApp</a>'
+                               f'<p class="handle">{icon("whatsapp")} {escape(config["whatsapp"]["exibicao"])}</p>')
     if page in ("index.html", "catalogo.html"):
         regions["ampliacao"] = zoom_dialog()
     if page == "index.html":

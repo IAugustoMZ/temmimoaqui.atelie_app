@@ -1,5 +1,9 @@
 {
   "instagram": "https://www.instagram.com/temmimoaqui.atelie/",
+  "whatsapp": {
+    "numero": "5519991206806",
+    "exibicao": "(19) 99120-6806"
+  },
   "pagamento": "Pagamento via PIX. Os dados para pagamento serão informados durante o atendimento.",
   "logo": {
     "arquivo": "assets/images/logo/logo.jpg",
@@ -68,21 +72,22 @@
     },
     {
       "id": "aromatizador",
-      "nome": "Aromatizador de 100 mL de Baunilha",
+      "nome": "Aromatizador de 100 mL",
       "categoria": "aromatizadores",
       "edicao": "aromas-para-acolher",
       "descricao": "As varetas perfumam aos poucos aquele cantinho que dá gosto de encontrar ao chegar.",
-      "preco": 32,
-      "imagem": "aromatizador"
-    },
-    {
-      "id": "aromatizador-cacau",
-      "nome": "Aromatizador de 100 mL de Cacau",
-      "categoria": "aromatizadores",
-      "edicao": "aromas-para-acolher",
-      "descricao": "As varetas perfumam aos poucos aquele cantinho que dá gosto de encontrar ao chegar.",
-      "preco": 34.5,
-      "imagem": "aromatizador"
+      "preco": null,
+      "imagem": "aromatizador",
+      "variantes": [
+        {
+          "nome": "Baunilha",
+          "preco": 32
+        },
+        {
+          "nome": "Cacau",
+          "preco": 34.5
+        }
+      ]
     },
     {
       "id": "home-spray",
