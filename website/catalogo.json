@@ -1,5 +1,9 @@
 {
   "instagram": "https://www.instagram.com/temmimoaqui.atelie/",
+  "whatsapp": {
+    "numero": "5519991206806",
+    "exibicao": "(19) 99120-6806"
+  },
   "pagamento": "Pagamento via PIX. Os dados para pagamento serão informados durante o atendimento.",
   "logo": {
     "arquivo": "assets/images/logo/logo.jpg",
@@ -49,6 +53,15 @@
       "imagem": "capim-limao"
     },
     {
+      "id": "mini-vela-bamboo",
+      "nome": "Mini vela de Bamboo",
+      "categoria": "velas",
+      "edicao": "pequenos-encantos",
+      "descricao": "Um mimo delicado em frasco com tampa de cortiça, para presentear com carinho.",
+      "preco": 15,
+      "imagem": "bamboo"
+    },
+    {
       "id": "vela-150ml",
       "nome": "Vela de 150 mL de Lavanda",
       "categoria": "velas",
@@ -59,12 +72,31 @@
     },
     {
       "id": "aromatizador",
-      "nome": "Aromatizador de 100 mL de Baunilha",
+      "nome": "Aromatizador de 100 mL",
       "categoria": "aromatizadores",
       "edicao": "aromas-para-acolher",
       "descricao": "As varetas perfumam aos poucos aquele cantinho que dá gosto de encontrar ao chegar.",
-      "preco": 31,
-      "imagem": "aromatizador"
+      "preco": null,
+      "imagem": "aromatizador",
+      "variantes": [
+        {
+          "nome": "Baunilha",
+          "preco": 32
+        },
+        {
+          "nome": "Cacau",
+          "preco": 34.5
+        }
+      ]
+    },
+    {
+      "id": "home-spray",
+      "nome": "Home Spray de 100 mL (Baunilha ou Cacau)",
+      "categoria": "aromatizadores",
+      "edicao": "aromas-para-acolher",
+      "descricao": "Para perfumar o ambiente num instante, disponível nos aromas Baunilha e Cacau.",
+      "preco": 27.5,
+      "imagem": "home-spray"
     },
     {
       "id": "kit-tres-velas",
@@ -195,6 +227,38 @@
         {
           "arquivo": "assets/images/products/web/lavanda-1080.webp",
           "largura": 1080
+        }
+      ]
+    },
+    "bamboo": {
+      "arquivo": "assets/images/products/Mini vela de Bamboo.png",
+      "alt": "Quatro velas em potes com tampas de cortiça: duas com rótulo de Bamboo, dentro de saquinhos de organza, e duas com rótulo Amor, Gratidão, Paz, Saúde.",
+      "largura": 1122,
+      "altura": 1402,
+      "versoes": [
+        {
+          "arquivo": "assets/images/products/web/vela-bamboo-480.webp",
+          "largura": 480
+        },
+        {
+          "arquivo": "assets/images/products/web/vela-bamboo-1024.webp",
+          "largura": 1024
+        }
+      ]
+    },
+    "home-spray": {
+      "arquivo": "assets/images/products/Home Spray 100 mL.png",
+      "alt": "Dois frascos de home spray com tampa dourada e rótulo do ateliê, um deles dentro de um saquinho de organza.",
+      "largura": 1122,
+      "altura": 1402,
+      "versoes": [
+        {
+          "arquivo": "assets/images/products/web/home-spray-480.webp",
+          "largura": 480
+        },
+        {
+          "arquivo": "assets/images/products/web/home-spray-1024.webp",
+          "largura": 1024
         }
       ]
     }

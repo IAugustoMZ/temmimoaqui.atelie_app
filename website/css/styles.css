@@ -237,3 +237,14 @@ em { color: var(--terra); font-weight: 500; }
 .social-photo { width: 100%; max-width: 10.5rem; background: var(--cream); border: 1px solid #c6a997; border-radius: .35rem; overflow: hidden; }
 .social-photo img { width: 100%; object-fit: contain; }
 .social-photo .photo-placeholder { min-height: 7rem; }
+
+/* Tabela de preços por aroma e contato por WhatsApp */
+.price-table { width: 100%; max-width: 16rem; border-collapse: collapse; font-size: .98rem; }
+.price-table th, .price-table td { padding: .4rem .6rem; text-align: left; border-block: 1px solid var(--line); }
+.price-table thead th { color: var(--muted); font-size: .8rem; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; }
+.price-table tbody th { font-weight: 500; }
+.price-table td.price { font-size: 1rem; text-align: right; white-space: nowrap; }
+.price-table thead th:last-child { text-align: right; }
+.footer-order { display: grid; gap: .6rem; justify-items: start; }
+.handle .icon { display: inline-block; vertical-align: -.2em; margin-right: .35rem; }
+.contact-copy .whatsapp.contact-button { margin-top: .2rem; }

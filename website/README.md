@@ -33,11 +33,11 @@ Abra [a prévia no caminho do projeto](http://localhost:8001/atelie/).
 
 ## Atualizar catálogo, imagens e contatos
 
-1. Edite `catalogo.json`. Cada produto tem um `id` único, `nome`, `categoria`, `edicao`, `descricao`, `preco` em reais e uma referência `imagem`. A ordem de `edicoes` e dos produtos define a sequência das coleções e dos cards. `vitrine` lista os destaques da página inicial. Cadastre o preço com ponto decimal, como `46.50`. Use `null` para exibir “Valor sob consulta”.
+1. Edite `catalogo.json`. Cada produto tem um `id` único, `nome`, `categoria`, `edicao`, `descricao`, `preco` em reais e uma referência `imagem`. A ordem de `edicoes` e dos produtos define a sequência das coleções e dos cards. `vitrine` lista os destaques da página inicial. Cadastre o preço com ponto decimal, como `46.50`. Use `null` para exibir “Valor sob consulta”. Quando um produto tem preços diferentes por aroma, deixe `preco` como `null` e liste `variantes` (`nome` e `preco`): o card mostra uma tabelinha Aroma/Preço.
 2. Coloque as imagens em `assets/images/products/`, `assets/images/logo/` ou `imgs/`. Em `fotos`, cadastre cada caminho relativo ao site com texto alternativo e dimensões reais em pixels. Use a chave dessa foto em `imagem`. Use `null` enquanto aguarda uma foto confirmada. O logotipo segue o mesmo formato de uma entrada de `fotos`.
 3. Mantenha o arquivo original ao adicionar versões responsivas. Em `versoes`, informe os caminhos e as larguras reais das cópias WebP ou AVIF. O navegador escolhe a largura de acordo com a tela. Preserve enquadramento, proporções, cores e rótulos.
 4. Se houver nova edição, atualize os produtos e o arquivo público em `assets/catalogo/` na mesma mudança. O campo `pdf` controla o link para download. O valor `null` oculta esse link.
-5. Atualize `instagram` se o perfil oficial mudar e `pagamento` para revisar o texto de PIX. O gerador atualiza todos os links de atendimento e o nome de usuário exibido. O site dispensa chaves, credenciais e serviços de contato.
+5. Atualize `whatsapp` (`numero` só com dígitos, com DDI e DDD, e `exibicao` com o texto mostrado) se o número mudar. Atualize `instagram` se o perfil oficial mudar e `pagamento` para revisar o texto de PIX. O gerador atualiza todos os links de atendimento e o nome de usuário exibido. O site dispensa chaves, credenciais e serviços de contato.
 6. Execute `python3 website/scripts/publicar.py --atualizar-html` e confira a prévia. Edite o conteúdo livre dos arquivos HTML fora dos trechos marcados por `inicio` e `fim`. O workflow sempre recria esses trechos a partir do JSON.
 
 ## Publicar no GitHub Pages
