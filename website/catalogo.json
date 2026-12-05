@@ -27,7 +27,7 @@
   "produtos": [
     {
       "id": "mini-vela-baunilha",
-      "nome": "Mini vela de Baunilha",
+      "nome": "Mini vela de Baunilha de 40 mL",
       "categoria": "velas",
       "edicao": "pequenos-encantos",
       "descricao": "Um carinho em tamanho mini, para deixar junto de um bilhete ou na mesa de alguém querido.",
@@ -36,7 +36,7 @@
     },
     {
       "id": "mini-vela-lavanda",
-      "nome": "Mini vela de Lavanda",
+      "nome": "Mini vela de Lavanda de 40 mL",
       "categoria": "velas",
       "edicao": "pequenos-encantos",
       "descricao": "Para iluminar uma pausa, com um livro aberto e tempo para mais uma página.",
@@ -45,7 +45,7 @@
     },
     {
       "id": "mini-vela-capim-limao",
-      "nome": "Mini vela de Capim-Limão",
+      "nome": "Mini vela de Capim-Limão de 40 mL",
       "categoria": "velas",
       "edicao": "pequenos-encantos",
       "descricao": "Uma lembrança delicada para marcar um encontro ou agradecer pela companhia.",
@@ -54,7 +54,7 @@
     },
     {
       "id": "mini-vela-bamboo",
-      "nome": "Mini vela de Bamboo",
+      "nome": "Mini vela de Bamboo de 40 mL",
       "categoria": "velas",
       "edicao": "pequenos-encantos",
       "descricao": "Um mimo delicado em frasco com tampa de cortiça, para presentear com carinho.",
@@ -115,6 +115,24 @@
       "descricao": "Um aromatizador de 100 mL e uma vela de 40 mL, ambos de Baunilha, com sabonete e escova dobrável com espelho para levar na bolsa.",
       "preco": 70,
       "imagem": "kits"
+    },
+    {
+      "id": "kit-luz-e-ternura",
+      "nome": "Kit Luz e Ternura",
+      "categoria": "kits",
+      "edicao": "kit-luz-e-ternura",
+      "descricao": "Contém um porta-joias, um Home Spray de Cacau, um Home Spray de Baunilha, uma mini vela de baunilha e uma mini vela de bamboo.",
+      "preco": 82,
+      "imagem": "kit-luz-e-ternura"
+    },
+    {
+      "id": "kit-mimos-preciosos",
+      "nome": "Kit Mimos Preciosos",
+      "categoria": "kits",
+      "edicao": "kit-mimos-preciosos",
+      "descricao": "Contém um porta-joias, um Home Spray de Baunilha, um aromatizador de Cacau e uma mini vela de baunilha.",
+      "preco": 85,
+      "imagem": "kit-mimos-preciosos"
     }
   ],
   "fotos": {
@@ -261,6 +279,18 @@
           "largura": 1024
         }
       ]
+    },
+    "kit-luz-e-ternura": {
+      "arquivo": "assets/images/products/kit-luz-e-ternura.png",
+      "alt": "Kit com porta-joias, dois home sprays e duas mini velas em frente a uma sacola para presente.",
+      "largura": 1254,
+      "altura": 1254
+    },
+    "kit-mimos-preciosos": {
+      "arquivo": "assets/images/products/kit-mimos-preciosos.png",
+      "alt": "Kit com porta-joias, home spray, aromatizador com varetas e mini vela em frente a uma sacola para presente.",
+      "largura": 1254,
+      "altura": 1254
     }
   },
   "fotoInicio": "kits",
@@ -293,6 +323,14 @@
     "carinho-para-levar": {
       "titulo": "Carinho para levar",
       "texto": "Uma sacolinha repleta de afeto"
+    },
+    "kit-luz-e-ternura": {
+      "titulo": "Kit Luz e Ternura",
+      "texto": ""
+    },
+    "kit-mimos-preciosos": {
+      "titulo": "Kit Mimos Preciosos",
+      "texto": ""
     }
   }
 }
