@@ -27,7 +27,7 @@
   "produtos": [
     {
       "id": "mini-vela-baunilha",
-      "nome": "Mini vela de Baunilha de 40 mL",
+      "nome": "Mini vela de BAUNILHA de 40 mL",
       "categoria": "velas",
       "edicao": "pequenos-encantos",
       "descricao": "Um carinho em tamanho mini, para deixar junto de um bilhete ou na mesa de alguém querido.",
@@ -36,7 +36,7 @@
     },
     {
       "id": "mini-vela-lavanda",
-      "nome": "Mini vela de Lavanda de 40 mL",
+      "nome": "Mini vela de LAVANDA de 40 mL",
       "categoria": "velas",
       "edicao": "pequenos-encantos",
       "descricao": "Para iluminar uma pausa, com um livro aberto e tempo para mais uma página.",
@@ -45,7 +45,7 @@
     },
     {
       "id": "mini-vela-capim-limao",
-      "nome": "Mini vela de Capim-Limão de 40 mL",
+      "nome": "Mini vela de CAPIM-LIMÃO de 40 mL",
       "categoria": "velas",
       "edicao": "pequenos-encantos",
       "descricao": "Uma lembrança delicada para marcar um encontro ou agradecer pela companhia.",
@@ -54,7 +54,7 @@
     },
     {
       "id": "mini-vela-bamboo",
-      "nome": "Mini vela de Bamboo de 40 mL",
+      "nome": "Mini vela de BAMBOO de 40 mL",
       "categoria": "velas",
       "edicao": "pequenos-encantos",
       "descricao": "Um mimo delicado em frasco com tampa de cortiça, para presentear com carinho.",
@@ -63,7 +63,7 @@
     },
     {
       "id": "vela-150ml",
-      "nome": "Vela de 150 mL de Lavanda",
+      "nome": "Vela de 150 mL de LAVANDA",
       "categoria": "velas",
       "edicao": "aromas-para-acolher",
       "descricao": "A caixa transparente com laço dourado já vem pronta para presentear.",
@@ -80,21 +80,21 @@
       "imagem": "aromatizador",
       "variantes": [
         {
-          "nome": "Baunilha",
+          "nome": "BAUNILHA",
           "preco": 32
         },
         {
-          "nome": "Cacau",
+          "nome": "CACAU",
           "preco": 34.5
         }
       ]
     },
     {
       "id": "home-spray",
-      "nome": "Home Spray de 100 mL (Baunilha ou Cacau)",
+      "nome": "Home Spray de 100 mL (BAUNILHA ou CACAU)",
       "categoria": "aromatizadores",
       "edicao": "aromas-para-acolher",
-      "descricao": "Para perfumar o ambiente num instante, disponível nos aromas Baunilha e Cacau.",
+      "descricao": "Para perfumar o ambiente num instante, disponível nos aromas BAUNILHA e CACAU.",
       "preco": 27.5,
       "imagem": "home-spray"
     },
@@ -103,7 +103,7 @@
       "nome": "Kit com três velas de 40 mL",
       "categoria": "kits",
       "edicao": "tres-aromas",
-      "descricao": "Baunilha, Lavanda e Capim-Limão em uma caixa com mensagens de gratidão, amor e paz.",
+      "descricao": "BAUNILHA, LAVANDA e CAPIM-LIMÃO em uma caixa com mensagens de gratidão, amor e paz.",
       "preco": 46.5,
       "imagem": "tres-velas"
     },
@@ -112,7 +112,7 @@
       "nome": "Kit Afeto na Sacolinha",
       "categoria": "kits",
       "edicao": "carinho-para-levar",
-      "descricao": "Um aromatizador de 100 mL e uma vela de 40 mL, ambos de Baunilha, com sabonete e escova dobrável com espelho para levar na bolsa.",
+      "descricao": "Um aromatizador de 100 mL e uma vela de 40 mL, ambos de BAUNILHA, com sabonete e escova dobrável com espelho para levar na bolsa.",
       "preco": 70,
       "imagem": "kits"
     },
@@ -121,7 +121,7 @@
       "nome": "Kit Luz e Ternura",
       "categoria": "kits",
       "edicao": "kit-luz-e-ternura",
-      "descricao": "Contém um porta-joias, um Home Spray de Cacau, um Home Spray de Baunilha, uma mini vela de baunilha e uma mini vela de bamboo.",
+      "descricao": "Contém um porta-joias, um Home Spray de CACAU, um Home Spray de BAUNILHA, uma mini vela de BAUNILHA e uma mini vela de BAMBOO.",
       "preco": 82,
       "imagem": "kit-luz-e-ternura"
     },
@@ -130,7 +130,7 @@
       "nome": "Kit Mimos Preciosos",
       "categoria": "kits",
       "edicao": "kit-mimos-preciosos",
-      "descricao": "Contém um porta-joias, um Home Spray de Baunilha, um aromatizador de Cacau e uma mini vela de baunilha.",
+      "descricao": "Contém um porta-joias, um Home Spray de BAUNILHA, um aromatizador de CACAU e uma mini vela de BAUNILHA.",
       "preco": 85,
       "imagem": "kit-mimos-preciosos"
     }
@@ -154,7 +154,7 @@
     },
     "capim-limao": {
       "arquivo": "assets/images/products/Cozy Handmade Candle Gift Set(1).png",
-      "alt": "Velas em potes com tampas de cortiça, incluindo uma com rótulo de Capim-Limão.",
+      "alt": "Velas em potes com tampas de cortiça, incluindo uma com rótulo de CAPIM-LIMÃO.",
       "largura": 1536,
       "altura": 1024,
       "versoes": [
@@ -186,7 +186,7 @@
     },
     "baunilha": {
       "arquivo": "assets/images/products/Cozy Handmade Candle Gift Set.png",
-      "alt": "Velas em potes com tampas de cortiça, incluindo uma com rótulo de Baunilha.",
+      "alt": "Velas em potes com tampas de cortiça, incluindo uma com rótulo de BAUNILHA.",
       "largura": 1536,
       "altura": 1024,
       "versoes": [
@@ -234,7 +234,7 @@
     },
     "lavanda": {
       "arquivo": "assets/images/products/Festive Lavender Favor Candle Collection.png",
-      "alt": "Velas para lembrancinha com tampas de cortiça, incluindo uma com rótulo de Lavanda.",
+      "alt": "Velas para lembrancinha com tampas de cortiça, incluindo uma com rótulo de LAVANDA.",
       "largura": 1536,
       "altura": 1024,
       "versoes": [
@@ -250,7 +250,7 @@
     },
     "bamboo": {
       "arquivo": "assets/images/products/Mini vela de Bamboo.png",
-      "alt": "Quatro velas em potes com tampas de cortiça: duas com rótulo de Bamboo, dentro de saquinhos de organza, e duas com rótulo Amor, Gratidão, Paz, Saúde.",
+      "alt": "Quatro velas em potes com tampas de cortiça: duas com rótulo de BAMBOO, dentro de saquinhos de organza, e duas com rótulo Amor, Gratidão, Paz, Saúde.",
       "largura": 1122,
       "altura": 1402,
       "versoes": [
