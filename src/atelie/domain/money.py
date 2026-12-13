@@ -1,6 +1,7 @@
 """Dinheiro e quantidades exatos: centavos (int) e milésimos (int). Nunca float."""
 import re
 from decimal import ROUND_HALF_UP, Decimal
+from fractions import Fraction
 
 from .errors import ErroDeValidacao
 
@@ -56,7 +57,8 @@ def fmt_brl4(valor: Decimal) -> str:
 
 def fmt_qtd(milesimos: int) -> str:
     """1000 -> '1'; 33 -> '0,033'; 1500 -> '1,5'."""
-    d = Decimal(milesimos) / 1000
+    valor = Fraction(milesimos)
+    d = Decimal(valor.numerator) / Decimal(valor.denominator * 1000)
     s = f"{d:f}"
     if "." in s:
         s = s.rstrip("0").rstrip(".")

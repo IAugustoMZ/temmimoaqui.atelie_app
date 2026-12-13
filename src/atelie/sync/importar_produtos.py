@@ -12,6 +12,7 @@ O custo/preço NÃO é importado: o app recalcula (e o preço sugerido é confer
 import re
 from dataclasses import dataclass, field
 from decimal import Decimal
+from fractions import Fraction
 
 from ..domain.materia_prima import chave_nome
 from ..domain.money import fmt_percentual, fmt_qtd
@@ -56,13 +57,13 @@ def _texto(v) -> str:
 
 
 def _milesimos(v):
-    """Quantidade da planilha -> milésimos inteiros, ou None se inválida (≤ 0 ou mais de 3 casas)."""
+    """Quantidade da planilha -> milésimos exatos, ou None se inválida (≤ 0 ou mais de 4 casas)."""
     try:
         d = v if isinstance(v, Decimal) else Decimal(_texto(v).replace(".", "").replace(",", "."))
     except Exception:
         return None
     m = d * 1000
-    return int(m) if m == m.to_integral_value() and m > 0 else None
+    return Fraction(m) if m * 10 == (m * 10).to_integral_value() and m > 0 else None
 
 
 def _bp(v):

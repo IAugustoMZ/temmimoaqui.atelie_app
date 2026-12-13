@@ -41,7 +41,8 @@ class Validacao(unittest.TestCase):
 
     def test_quantidade_e_arredondamento(self):
         self.assertEqual(validar_quantidade("0,033"), 33)
-        for ruim in ("0", "", "-1", "1,2345"):
+        self.assertEqual(validar_quantidade("0,0065"), Fraction(13, 2))
+        for ruim in ("0", "", "-1", "1,23456"):
             with self.assertRaises(ErroDeValidacao, msg=ruim):
                 validar_quantidade(ruim)
         self.assertEqual(validar_arredondamento("0,50"), 50)

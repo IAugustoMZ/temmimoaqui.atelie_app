@@ -16,7 +16,7 @@ from pathlib import Path
 
 from ..domain.errors import ErroDeBanco
 
-ESQUEMA_ESPERADO = 2  # última migration que este app conhece (um teste confere)
+ESQUEMA_ESPERADO = 3  # última migration que este app conhece (um teste confere)
 PROCS_DIR = Path(__file__).parent / "sqlite_procs"
 
 
