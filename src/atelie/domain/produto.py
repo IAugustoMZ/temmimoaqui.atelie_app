@@ -1,9 +1,11 @@
 """Regras do produto (base ou kit): validação e modelos. Dinheiro em centavos, % em pontos-base."""
 from dataclasses import dataclass
+from decimal import Decimal
+from fractions import Fraction
 
 from .errors import ErroDeValidacao
 from .materia_prima import chave_nome, limpar_nome
-from .money import parse_milesimos, parse_percentual_bp
+from .money import _normalizar_numero, parse_percentual_bp
 
 NOME_MIN, NOME_MAX = 2, 120
 TIPOS = ("base", "kit")
@@ -53,7 +55,10 @@ def validar(nome: str, tipo: str, indiretos: str, lucro: str) -> DadosProduto:
 
 
 def validar_quantidade(texto: str) -> int:
-    q = parse_milesimos(texto)
+    d = Decimal(_normalizar_numero(texto, "quantidade", "a quantidade"))
+    if d != d.quantize(Decimal("0.0001")):
+        raise ErroDeValidacao("PR_DADOS_INVALIDOS", "A quantidade deve ter no máximo 4 casas decimais.", "quantidade")
+    q = Fraction(d * 1000)
     if q <= 0:
         raise ErroDeValidacao("PR_DADOS_INVALIDOS", "A quantidade deve ser maior que zero.", "quantidade")
     return q

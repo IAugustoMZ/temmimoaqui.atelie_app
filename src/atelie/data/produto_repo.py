@@ -1,4 +1,5 @@
 """Repositório de produtos: lê SOMENTE views, escreve SOMENTE por procedures."""
+from fractions import Fraction
 from ..domain.errors import ErroDeNegocio
 from ..domain.produto import DadosProduto, LinhaEmbalagem, LinhaReceita, Produto
 from .database import Banco, ErroDeProcedimento
@@ -26,13 +27,13 @@ def _produto(r) -> Produto:
 
 def _receita(r) -> LinhaReceita:
     return LinhaReceita(r["id"], r["produto_id"], r["materia_prima_id"], r["produto_componente_id"],
-                        r["nome_componente"], r["unidade"], r["qtd_milesimos"], r["preco_pacote_centavos"],
+                        r["nome_componente"], r["unidade"], Fraction(r["qtd_milesimos"], 10), r["preco_pacote_centavos"],
                         r["qtd_pacote_milesimos"], bool(r["componente_ativo"]))
 
 
 def _embalagem(r) -> LinhaEmbalagem:
     return LinhaEmbalagem(r["id"], r["produto_id"], r["apresentacao"], r["materia_prima_id"], r["nome_material"],
-                          r["unidade"], r["qtd_milesimos"], r["preco_pacote_centavos"], r["qtd_pacote_milesimos"],
+                          r["unidade"], Fraction(r["qtd_milesimos"], 10), r["preco_pacote_centavos"], r["qtd_pacote_milesimos"],
                           bool(r["material_ativo"]))
 
 
@@ -69,6 +70,12 @@ class ProdutoRepo:
 
     # ----- escrita (procedures)
     def _chamar(self, procedimento, /, **p):
+        # O contrato SQL armazena décimos de milésimo desde a migration 0003.
+        if "qtd_milesimos" in p:
+            quantidade = Fraction(p["qtd_milesimos"]) * 10
+            if quantidade.denominator != 1:
+                raise ValueError("quantidade excede quatro casas decimais")
+            p["qtd_milesimos"] = int(quantidade)
         try:
             self.banco.chamar(procedimento, **p)
         except ErroDeProcedimento as e:

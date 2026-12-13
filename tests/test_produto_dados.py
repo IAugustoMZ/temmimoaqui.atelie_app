@@ -139,9 +139,17 @@ class ReceitaECusto(Base):
 
     def test_quantidade_invalida(self):
         d = self.vela()
-        for q in ("0", "-1", "", "abc", "1,2345"):
+        for q in ("0", "-1", "", "abc", "1,23456"):
             with self.assertRaises(ErroDeValidacao, msg=q):
                 self.pr.adicionar_componente(d.produto.id, d.produto.versao, self.opcao_emb("Saquinho Ficticio"), q)
+
+    def test_quantidade_quatro_casas_preserva_custo_e_edicao(self):
+        d = self.pr.criar("Produto Ficticio", "base", "20", "20")
+        d = self.pr.adicionar_componente(d.produto.id, d.produto.versao, self.opcao(d.produto.id, "Cera Ficticia"), "0,0065")
+        self.assertEqual(d.receita[0].qtd_milesimos, Fraction(13, 2))
+        self.assertEqual(d.resultado.custo_basico, Fraction(13 * 4790, 2000))
+        d = self.pr.alterar_componente(d.receita[0].id, d.produto.id, d.produto.versao, "0,0075")
+        self.assertEqual(d.receita[0].qtd_milesimos, Fraction(15, 2))
 
     def test_versao_velha_nao_altera_receita(self):
         d = self.vela()
