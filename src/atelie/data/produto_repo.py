@@ -34,7 +34,7 @@ def _receita(r) -> LinhaReceita:
 def _embalagem(r) -> LinhaEmbalagem:
     return LinhaEmbalagem(r["id"], r["produto_id"], r["apresentacao"], r["materia_prima_id"], r["nome_material"],
                           r["unidade"], Fraction(r["qtd_milesimos"], 10), r["preco_pacote_centavos"], r["qtd_pacote_milesimos"],
-                          bool(r["material_ativo"]))
+                          bool(r["material_ativo"]), r["observacao"])
 
 
 class ProdutoRepo:
@@ -119,6 +119,10 @@ class ProdutoRepo:
     def embalagem_remover(self, id_, produto_id, versao, agora):
         self._chamar("usp_produto_embalagem_remover", id=id_, produto_id=produto_id, versao_esperada=versao,
                      agora_utc=agora)
+
+    def embalagem_observacao(self, id_, produto_id, versao, observacao, agora):
+        self._chamar("usp_produto_embalagem_observacao", id=id_, produto_id=produto_id,
+                     versao_esperada=versao, observacao=observacao, agora_utc=agora)
 
     def definir_arredondamento(self, centavos: int):
         self._chamar("usp_configuracao_definir", chave="arredondamento_centavos", valor_inteiro=centavos)

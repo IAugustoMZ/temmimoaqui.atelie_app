@@ -105,3 +105,4 @@ class LinhaEmbalagem:
     preco_pacote_centavos: int
     qtd_pacote_milesimos: int
     ativo: bool
+    observacao: str = ""

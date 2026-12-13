@@ -42,7 +42,7 @@ class MateriaPrimaRepo:
 
     def historico(self, id_: str) -> list[HistoricoPreco]:
         rows = self.banco.ler("SELECT * FROM v_materia_prima_preco_historico WHERE materia_prima_id = ? "
-                              "ORDER BY registrado_em DESC, id", (id_,))
+                              "ORDER BY registrado_em DESC, CASE WHEN motivo = 'criacao' THEN 1 ELSE 0 END, id", (id_,))
         return [HistoricoPreco(r["id"], r["materia_prima_id"], r["preco_pacote_centavos"],
                                r["qtd_pacote_milesimos"], r["unidade"], r["registrado_em"], r["motivo"])
                 for r in rows]

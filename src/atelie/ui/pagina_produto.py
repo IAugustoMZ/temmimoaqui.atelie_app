@@ -169,6 +169,10 @@ class PaginaProduto:
                                    anchor="w", justify="left", wraplength=340)
         self.linha_add = tk.Frame(self.area, bg=T["surface"])
         self.linha_add.pack(side="bottom", fill="x", pady=(6, 0))
+        self.v_observacao = tk.StringVar()
+        self.linha_observacao = tk.Frame(self.area, bg=T["surface"])
+        tk.Label(self.linha_observacao, text="Observação", bg=T["surface"], fg=T["muted"], font=k.sans(9)).pack(side="left")
+        k.entry(self.linha_observacao, self.v_observacao).pack(side="left", fill="x", expand=True, padx=6)
         self.wrap_linhas, self.tv_linhas = k.table(self.area, ["Componente", "Qtd.", "Un.", "Custo un.", "Custo"],
                                                    [100, 46, 34, 72, 62], anchors={1: "e", 2: "center", 3: "e", 4: "e"})
         self.tv_linhas.column("c0", minwidth=80)
@@ -470,8 +474,10 @@ class PaginaProduto:
                 w.destroy()
         if emb and not self.combo_apres.winfo_ismapped():
             self.combo_apres.pack(side="left", padx=(4, 0), before=self.botoes_linha)
+            self.linha_observacao.pack(side="bottom", fill="x", before=self.linha_add)
         if not emb:
             self.combo_apres.pack_forget()
+            self.linha_observacao.pack_forget()
         if not ativo:
             self.combo.configure(state="disabled")
             self.entrada_qtd.configure(state="disabled")
@@ -482,6 +488,7 @@ class PaginaProduto:
             self.combo.configure(state="normal")
             self.v_item.set("")
             self.v_qtd.set("")
+            self.v_observacao.set("")
             if refazer:
                 k.button(self.botoes_linha, "Adicionar", self._acao_linha, "primary").pack(side="left")
         else:
@@ -490,6 +497,7 @@ class PaginaProduto:
             self.v_item.set(linha.nome)
             self.v_qtd.set(fmt_qtd(linha.qtd_milesimos))
             if emb:
+                self.v_observacao.set(linha.observacao)
                 self.v_apres.set(ROTULO_APRESENTACAO[linha.apresentacao])
                 self.combo_apres.configure(state="disabled")
             if refazer:
@@ -547,6 +555,11 @@ class PaginaProduto:
                                                         COD_APRES[self.v_apres.get()])
                 else:
                     novo = self.svc.adicionar_componente(p.id, p.versao, opcao, self.v_qtd.get())
+            if emb:
+                linha = (next(l for l in novo.embalagem if l.id == self._linha_sel) if self._linha_sel else
+                         next(l for l in novo.embalagem if l.nome == opcao.nome and l.apresentacao == COD_APRES[self.v_apres.get()]))
+                if linha.observacao != self.v_observacao.get().strip():
+                    novo = self.svc.observar_embalagem(linha.id, p.id, novo.produto.versao, self.v_observacao.get())
         except ErroDeNegocio as e:
             self._falha_linha(e)
             return

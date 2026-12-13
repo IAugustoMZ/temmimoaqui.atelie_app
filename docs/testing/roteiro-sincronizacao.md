@@ -22,6 +22,13 @@ Nada é apagado de nenhum lado. Quando o mesmo material tem valores diferentes, 
 8. Deve terminar com **"Conferi os dois lados depois de gravar: estão IGUAIS."**
 9. Rode de novo: deve dizer "Nada a sincronizar: já estão iguais." e o arquivo da planilha não muda.
 
+Para conferir embalagens em produtos existentes, rode
+`./TemMimoAtelie-sincronizar ~/Downloads --prefere planilha --importar-produtos --sincronizar-embalagens --simular`.
+Confira os avisos e repita sem `--simular` para aplicar. A sincronização acrescenta linhas ou atualiza
+quantidades e observações; embalagens que só existem no banco são relatadas e preservadas. Linhas inválidas são
+relatadas e impedem alterações nas embalagens do produto afetado. Observações de linhas repetidas são reunidas.
+Confira os custos e observações na aba **Embalagem** de Produtos e receitas.
+
 ## O que conferir
 10. Abra o .ods: itens que só existiam no banco aparecem nas primeiras linhas livres da aba, com a coluna
     "Preço por unidade" calculada; as outras abas (Composições, Produtos...) continuam funcionando.

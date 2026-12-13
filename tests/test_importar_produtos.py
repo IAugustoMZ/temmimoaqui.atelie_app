@@ -5,6 +5,7 @@ from fractions import Fraction
 from atelie.cli import sincronizar
 from atelie.sync import importar_produtos as imp
 from atelie.sync import ods
+from atelie.sync import embalagens
 from tests.support import banco_com_produtos, ods_com_abas
 
 F = ("", "", "", "")  # linhas de enchimento do topo das abas
@@ -136,6 +137,50 @@ class Aplicar(Base):
         antes = self.arq.read_bytes()
         self.importar()
         self.assertEqual(self.arq.read_bytes(), antes)
+
+    def test_sincroniza_embalagem_existente_e_e_idempotente(self):
+        plano = embalagens.conferir(self.arq, self.mp, self.pr)
+        self.assertEqual(len(plano.alteracoes), 1)
+        embalagens.aplicar(plano, self.pr)
+        linha = self.pr.detalhe(self.existente.id).embalagem[0]
+        self.assertEqual((linha.nome, linha.qtd_milesimos), ("Saquinho Ficticio", 1000))
+        self.assertEqual(embalagens.conferir(self.arq, self.mp, self.pr).alteracoes, [])
+        self.pr.alterar_embalagem(linha.id, self.existente.id,
+                                  self.pr.detalhe(self.existente.id).produto.versao, "2")
+        plano = embalagens.conferir(self.arq, self.mp, self.pr)
+        embalagens.aplicar(plano, self.pr)
+        self.assertEqual(self.pr.detalhe(self.existente.id).embalagem[0].qtd_milesimos, 1000)
+
+    def test_embalagem_so_no_banco_e_reportada_e_preservada(self):
+        from atelie.services.produto_service import Opcao
+        self.pr.adicionar_embalagem(self.existente.id, self.existente.versao,
+                                   Opcao("mp", self.caixa.id, self.caixa.nome, self.caixa.unidade), "1", "individual")
+        plano = embalagens.conferir(self.arq, self.mp, self.pr)
+        self.assertTrue(any("Caixa Ficticia" in a and "só no banco" in a for a in plano.avisos))
+        embalagens.aplicar(plano, self.pr)
+        self.assertEqual(len(self.pr.detalhe(self.existente.id).embalagem), 2)
+
+    def test_linha_invalida_impede_alteracao_parcial_do_produto(self):
+        arq = ods_com_abas({"Apresentações": [["topo"], [], [], ["Produto"],
+            ["Vela Existente", "Individual", "MP • Saquinho Ficticio", 1],
+            ["Vela Existente", "Individual", "MP • Saquinho Ficticio", 0]]})
+        plano = embalagens.conferir(arq, self.mp, self.pr)
+        self.assertTrue(plano.problemas)
+        self.assertEqual(plano.alteracoes, [])
+
+    def test_observacoes_sao_importadas_e_atualizadas(self):
+        arq = ods_com_abas({"Apresentações": [["topo"], [], [], ["Produto"],
+            ["Vela Existente", "Individual", "MP • Saquinho Ficticio", 1, None, None, "Laço azul"],
+            ["Vela Existente", "Individual", "MP • Saquinho Ficticio", 2, None, None, "Etiqueta"]]})
+        plano = embalagens.conferir(arq, self.mp, self.pr)
+        embalagens.aplicar(plano, self.pr)
+        linha = self.pr.detalhe(self.existente.id).embalagem[0]
+        self.assertEqual((linha.qtd_milesimos, linha.observacao), (3000, "Laço azul\nEtiqueta"))
+        self.assertFalse(embalagens.conferir(arq, self.mp, self.pr).alteracoes)
+        self.pr.observar_embalagem(linha.id, self.existente.id,
+                                   self.pr.detalhe(self.existente.id).produto.versao, "outra")
+        embalagens.aplicar(embalagens.conferir(arq, self.mp, self.pr), self.pr)
+        self.assertEqual(self.pr.detalhe(self.existente.id).embalagem[0].observacao, "Laço azul\nEtiqueta")
 
 
 class Terminal(Base):

@@ -41,6 +41,7 @@ class LinhaDetalhe:
     e_produto: bool
     ativo: bool
     apresentacao: str | None = None
+    observacao: str = ""
 
 
 @dataclass(frozen=True)
@@ -116,7 +117,7 @@ class ProdutoService:
         def linha_emb(l: LinhaEmbalagem) -> LinhaDetalhe:
             unit = Fraction(l.preco_pacote_centavos * 1000, l.qtd_pacote_milesimos)
             return LinhaDetalhe(l.id, l.nome, l.unidade, l.qtd_milesimos, unit,
-                                unit * Fraction(l.qtd_milesimos, 1000), False, l.ativo, l.apresentacao)
+                                unit * Fraction(l.qtd_milesimos, 1000), False, l.ativo, l.apresentacao, l.observacao)
 
         nomes = {x.id: x for x in produtos}
         usado = sorted({nomes[l.produto_id].nome for ls in receitas.values() for l in ls
@@ -217,6 +218,10 @@ class ProdutoService:
 
     def remover_embalagem(self, linha_id, produto_id, versao) -> Detalhe:
         self.repo.embalagem_remover(linha_id, produto_id, versao, self._agora())
+        return self.detalhe(produto_id)
+
+    def observar_embalagem(self, linha_id, produto_id, versao, observacao) -> Detalhe:
+        self.repo.embalagem_observacao(linha_id, produto_id, versao, observacao.strip(), self._agora())
         return self.detalhe(produto_id)
 
     # ----- configuração

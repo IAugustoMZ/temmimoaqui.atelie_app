@@ -39,7 +39,7 @@ class Paridade(unittest.TestCase):
     def test_mesmas_colunas_das_views(self):
         def cols(texto):
             r = {}
-            for m in re.finditer(r"CREATE VIEW (?:\[app\]\.)?\[?(\w+)\]?\s+AS\s+SELECT(.*?)FROM", texto, re.S):
+            for m in re.finditer(r"(?:CREATE|ALTER) VIEW (?:\[app\]\.)?\[?(\w+)\]?\s+AS\s+SELECT(.*?)FROM", texto, re.S):
                 lista = [re.split(r"\s+AS\s+|\s+", c.strip())[-1] for c in m[2].split(",")]
                 r[m[1]] = lista
             return r

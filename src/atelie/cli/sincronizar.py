@@ -25,6 +25,7 @@ from ..data.produto_repo import ProdutoRepo
 from ..services.materia_prima_service import MateriaPrimaService
 from ..services.produto_service import ProdutoService
 from ..sync import importar_produtos as importacao
+from ..sync import embalagens
 from ..sync import sincronizador as sync
 
 COMO_BAIXAR = ("No Google Sheets: Arquivo > Fazer download > OpenDocument (.ods). "
@@ -240,6 +241,8 @@ def main(argv=None, entrada=input, saida=print) -> int:
     ap.add_argument("--db", help="caminho do banco (padrão: pasta de dados do usuário)")
     ap.add_argument("--importar-produtos", action="store_true",
                     help="depois de sincronizar, cria no banco os produtos da planilha que ainda não existem")
+    ap.add_argument("--sincronizar-embalagens", action="store_true",
+                    help="acrescenta ou atualiza embalagens da planilha em produtos existentes")
     ap.add_argument("--simular", action="store_true", help="só mostra o que mudaria; não altera nada")
     args = ap.parse_args(argv)
 
@@ -270,6 +273,21 @@ def main(argv=None, entrada=input, saida=print) -> int:
         if args.importar_produtos and codigo != 1:
             codigo = max(codigo, _importar_produtos(caminho, banco_arq, svc, ProdutoService(ProdutoRepo(banco)),
                                                     args.simular, saida))
+        if args.sincronizar_embalagens and codigo != 1:
+            produtos = ProdutoService(ProdutoRepo(banco))
+            plano = embalagens.conferir(caminho, svc, produtos)
+            for pid, nome, apres, mp, qtd, linha_id, observacao in plano.alteracoes:
+                saida(f"  {'~' if linha_id else '+'} {nome}: {mp.nome} ({apres}), quantidade {fmt_qtd(qtd)}")
+            for problema in plano.problemas:
+                saida(f"  ! {problema}")
+            for aviso in plano.avisos:
+                saida(f"  ~ {aviso}")
+            saida(f"Embalagens: {len(plano.alteracoes)} alteração(ões), {len(plano.problemas)} problema(s).")
+            if plano.alteracoes and not args.simular:
+                saida(f"Cópia de segurança do banco: {_backup(banco_arq)}")
+                embalagens.aplicar(plano, produtos)
+            if plano.problemas:
+                codigo = max(codigo, 3)
         return codigo
     finally:
         banco.fechar()
