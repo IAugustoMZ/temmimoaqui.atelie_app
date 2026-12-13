@@ -31,6 +31,7 @@ class ProdutoPlanejado:
     lucro_bp: int
     componentes: dict = field(default_factory=dict)   # (tipo, chave) -> [nome, milésimos]
     embalagens: dict = field(default_factory=dict)    # (apresentacao, chave) -> [nome, milésimos]
+    observacoes: dict = field(default_factory=dict)
 
 
 @dataclass
@@ -162,6 +163,11 @@ def montar_plano(caminho, materias, produtos) -> PlanoImportacao:
             plano.problemas.append(f"{onde}: {motivo}; linha pulada.")
             continue
         somar(p.embalagens, (apres, chave_nome(item[2])), item[2], qtd, onde)
+        observacao = _texto(l[6]) if len(l) > 6 else ""
+        if observacao:
+            notas = p.observacoes.setdefault((apres, chave_nome(item[2])), [])
+            if observacao not in notas:
+                notas.append(observacao)
 
     plano.criar = list(novos.values())
     return plano
@@ -219,6 +225,12 @@ def aplicar(plano: PlanoImportacao, materias, produtos) -> ResultadoImportacao:
             opcao = Opcao("mp", m.id, m.nome, m.unidade)
             versao = _adicionar(res, lambda: produtos.adicionar_embalagem(pid, versao, opcao, fmt_qtd(qtd), apres),
                                 versao, f"{p.nome}: embalagem {nome_item}")
+            notas = p.observacoes.get((apres, chave_item), [])
+            if notas:
+                detalhe = produtos.detalhe(pid)
+                linha = next((l for l in detalhe.embalagem if chave_nome(l.nome) == chave_item and l.apresentacao == apres), None)
+                if linha:
+                    versao = produtos.observar_embalagem(linha.id, pid, versao, "\n".join(notas)).produto.versao
     return res
 
 

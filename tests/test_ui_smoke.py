@@ -190,6 +190,21 @@ class PaginaDeProdutos(unittest.TestCase):
         # 5 × R$ 0,799 = R$ 3,995 exatos: a tela mostra R$ 4,00 (metade para cima), sem perder o valor exato por dentro
         self.assertEqual(self.pg.celulas["Embalagem"].cget("text"), "R$ 4,00")
 
+    def test_observacao_de_embalagem_pode_ser_salva_e_editada(self):
+        self.criar()
+        self.pg._trocar_aba("embalagem")
+        self.app.update()
+        self.pg.v_observacao.set("Laço azul")
+        self.adicionar("Saquinho Ficticio (un)", "1")
+        linha = self.pg.det.embalagem[0]
+        self.assertEqual(linha.observacao, "Laço azul")
+        self.pg.tv_linhas.selection_set(linha.id)
+        self.pg._ao_selecionar_linha()
+        self.assertEqual(self.pg.v_observacao.get(), "Laço azul")
+        self.pg.v_observacao.set("Laço rosa")
+        self.pg._acao_linha()
+        self.assertEqual(self.pg.det.embalagem[0].observacao, "Laço rosa")
+
     def test_erros_aparecem_no_lugar_certo_e_nada_e_salvo(self):
         self.criar("Vela", "Produto-base", "70", "40")
         self.assertIn("100%", self.pg.erros["lucro"].cget("text"))
