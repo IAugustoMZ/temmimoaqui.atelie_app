@@ -95,8 +95,18 @@
       "categoria": "aromatizadores",
       "edicao": "aromas-para-acolher",
       "descricao": "Para perfumar o ambiente num instante, disponível nos aromas BAUNILHA e CACAU.",
-      "preco": 27.5,
-      "imagem": "home-spray"
+      "preco": null,
+      "imagem": "home-spray",
+      "variantes": [
+        {
+          "nome": "BAUNILHA",
+          "preco": 31.5
+        },
+        {
+          "nome": "CACAU",
+          "preco": 33.5
+        }
+      ]
     },
     {
       "id": "kit-tres-velas",
